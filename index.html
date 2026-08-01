@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caça-Níquel Diamond Fortune</title>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ffd700;
+            --secondary-color: #ff4500;
+            --bg-color: #121212;
+            --slot-bg: #2a2a2a;
+            --win-color: #4caf50;
+            --loss-color: #f44336;
+            --button-hover: #555;
+        }
+        
+        body {
+            font-family: 'Play', sans-serif;
+            background-color: var(--bg-color);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background-image: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            min-height: 100vh;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            color: #aaa;
+        }
+        
+        .game-container {
+            background: linear-gradient(145deg, #222, #333);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 500px;
+            border: 2px solid var(--primary-color);
+        }
+        
+        .credits-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid var(--primary-color);
+        }
+        
+        .credits {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+        
+        .bet-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .bet-control {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .bet-button {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background-color: var(--primary-color);
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .slot-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .slot-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                transparent 45%,
+                rgba(255, 215, 0, 0.1) 50%,
+                transparent 55%
+            );
+            animation: shine 3s infinite;
+            z-index: 0;
+        }
+        
+        @keyframes shine {
+            0% { transform: translate(-100%, -100%) rotate(45deg); }
+            100% { transform: translate(100%, 100%) rotate(45deg); }
+        }
+        
+        .slot {
+            width: 80px;
+            height: 80px;
+            background-color: var(--slot-bg);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 1;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.5);
+            border: 2px solid #444;
+        }
+        
+        .slot.spinning {
+            animation: pulse 0.5s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+        
+        .slot.win {
+            animation: winAnimation 1s 3;
+        }
+        
+        @keyframes winAnimation {
+            0% { transform: scale(1); box-shadow: 0 0 10px var(--win-color); }
+            50% { transform: scale(1.2); box-shadow: 0 0 30px var(--win-color); }
+            100% { transform: scale(1); box-shadow: 0 0 10px var(--win-color); }
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-width: 120px;
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        #spinButton {
+            background-color: var(--primary-color);
+            color: #000;
+            box-shadow: 0 5px 0 #b8860b;
+        }
+        
+        #spinButton:hover:not(:disabled) {
+            background-color: #ffec80;
+            transform: translateY(-2px);
+        }
+        
+        #spinButton:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b8860b;
+        }
+        
+        #turboButton {
+            background-color: var(--secondary-color);
+            color: white;
+            box-shadow: 0 5px 0 #cc3700;
+        }
+        
+        #turboButton:hover {
+            background-color: #ff6b45;
+            transform: translateY(-2px);
+        }
+        
+        #turboButton:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #cc3700;
+        }
+        
+        #simulateButton {
+            background-color: #4CAF50;
+            color: white;
+            box-shadow: 0 5px 0 #2E7D32;
+        }
+        
+        #simulateButton:hover {
+            background-color: #66BB6A;
+            transform: translateY(-2px);
+        }
+        
+        #simulateButton:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #2E7D32;
+        }
+        
+        .result {
+            margin-top: 30px;
+            font-size: 1rem;
+            color: #ccc;
+            text-align: center;
+            max-width: 600px;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .win-message {
+            font-size: 1.5rem;
+            color: var(--win-color);
+            text-align: center;
+            margin: 15px 0;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+            animation: textPulse 1s infinite alternate;
+        }
+        
+        @keyframes textPulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin: 20px 0;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        @media (max-width: 500px) {
+            .slot {
+                width: 60px;
+                height: 60px;
+                font-size: 2rem;
+            }
+            
+            button {
+                padding: 10px 15px;
+                min-width: 100px;
+                font-size: 0.9rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>💎 DIAMOND FORTUNE 💎</h1>
+    <p class="subtitle">O caça-níquel mais premiado da web!</p>
+    
+    <div class="game-container">
+        <div class="credits-display">
+            <div class="credits">Créditos: <span id="credits">1000</span></div>
+            <div class="bet-display">
+                <span>Aposta: <span id="currentBet">10</span></span>
+                <div class="bet-control">
+                    <button class="bet-button" onclick="changeBet(-5)">-5</button>
+
+                    <button class="bet-button" onclick="changeBet(5)">+5</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="slot-container" id="slotContainer"></div>
+        
+        <div id="winMessage" class="win-message" style="display: none;"></div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div>Vitórias</div>
+                <div class="stat-value" id="wins">0</div>
+            </div>
+            <div class="stat-item">
+                <div>Derrotas</div>
+                <div class="stat-value" id="losses">0</div>
+            </div>
+            <div class="stat-item">
+                <div>Taxa</div>
+                <div class="stat-value" id="winRate">0%</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="spinButton" onclick="spinReels()">Girar</button>
+            <button id="turboButton" onclick="toggleTurbo()">Turbo Off</button>
+            <button id="simulateButton" onclick="simulate()">Simular 1000x</button>
+        </div>
+    </div>
+    
+    <div class="result" id="resultBox"></div>
+
+    <script>
+        const symbols = [
+            { emoji: "🍒", value: 1 },
+            { emoji: "🍋", value: 1 },
+            { emoji: "🍊", value: 1 },
+            { emoji: "🍉", value: 2 },
+            { emoji: "⭐", value: 3 },
+            { emoji: "🔔", value: 4 },
+            { emoji: "🍀", value: 5 },
+            { emoji: "7️⃣", value: 10 },
+            { emoji: "💎", value: 20 }
+        ];
+        
+        let credits = 1000;
+        let currentBet = 10;
+        let spinning = false;
+        let turbo = false;
+        let wins = 0;
+        let losses = 0;
+        
+        function initSlotMachine() {
+            const slotContainer = document.getElementById('slotContainer');
+            slotContainer.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'slot';
+                slot.textContent = '❔';
+                slot.id = `slot${i}`;
+                slotContainer.appendChild(slot);
+            }
+            updateStats();
+        }
+        
+        function updateCredits() {
+            document.getElementById('credits').textContent = credits;
+            document.getElementById('spinButton').disabled = credits < currentBet || spinning;
+        }
+        
+        function updateBet() {
+            document.getElementById('currentBet').textContent = currentBet;
+            document.getElementById('spinButton').textContent = `Girar (${currentBet})`;
+            document.getElementById('spinButton').disabled = credits < currentBet || spinning;
+        }
+        
+        function changeBet(amount) {
+            const newBet = currentBet + amount;
+            if (newBet >= 1 && newBet <= 50) {
+                currentBet = newBet;
+                updateBet();
+            }
+        }
+        
+        function toggleTurbo() {
+            turbo = !turbo;
+            document.getElementById('turboButton').textContent = turbo ? "Turbo On" : "Turbo Off";
+            document.getElementById('turboButton').style.backgroundColor = turbo ? "#4CAF50" : "var(--secondary-color)";
+            document.getElementById('turboButton').style.boxShadow = turbo ? "0 5px 0 #2E7D32" : "0 5px 0 #cc3700";
+        }
+        
+        function spinReels() {
+            if (spinning || credits < currentBet) return;
+
+            spinning = true;
+            credits -= currentBet;
+            updateCredits();
+            document.getElementById('spinButton').disabled = true;
+            document.getElementById('winMessage').style.display = 'none';
+
+            const slots = document.querySelectorAll('.slot');
+            const speed = turbo ? 50 : 100;
+            let count = 0;
+
+            slots.forEach(slot => {
+                slot.classList.add('spinning');
+            });
+
+            const spinInterval = setInterval(() => {
+                slots.forEach(slot => {
+                    const randomSymbol = symbols[Math.floor(Math.random() * symbols.length)].emoji;
+                    slot.textContent = randomSymbol;
+                });
+
+                count++;
+                if (count > (turbo ? 10 : 20)) {
+                    clearInterval(spinInterval);
+                    setTimeout(() => {
+                        slots.forEach(slot => slot.classList.remove('spinning'));
+
+                        const finalSymbols = Array(9).fill().map(() => {
+                            const randomIndex = Math.floor(Math.random() * symbols.length);
+                            return {
+                                emoji: symbols[randomIndex].emoji,
+                                value: symbols[randomIndex].value
+                            };
+                        });
+
+                        finalSymbols.forEach((symbol, index) => {
+                            document.getElementById(`slot${index}`).textContent = symbol.emoji;
+                        });
+
+                        const winAmount = checkWin(finalSymbols);
+                        if (winAmount > 0) {
+                            showWinMessage(winAmount);
+                        }
+                        
+                        spinning = false;
+                        updateCredits();
+                    }, 500);
+                }
+            }, speed);
+        }
+        
+        function showWinMessage(amount) {
+            const winMessage = document.getElementById('winMessage');
+            winMessage.textContent = `GANHOU ${amount} CRÉDITOS!`;
+            winMessage.style.display = 'block';
+            setTimeout(() => {
+                winMessage.style.display = 'none';
+            }, 3000);
+        }
+        
+        function highlightWinningSlots(winningSlots) {
+            winningSlots.forEach(index => {
+                const slot = document.getElementById(`slot${index}`);
+                slot.classList.add('win');
+                setTimeout(() => {
+                    slot.classList.remove('win');
+                }, 1000);
+            });
+        }
+
+        function checkWin(finalSymbols) {
+            const winLines = [
+                [0,1,2],[3,4,5],[6,7,8], // linhas horizontais
+                [0,3,6],[1,4,7],[2,5,8], // linhas verticais
+                [0,4,8],[2,4,6]          // diagonais
+            ];
+
+            let totalWin = 0;
+            let allWinningSlots = [];
+            
+            for (let line of winLines) {
+                const [a, b, c] = line;
+                if (finalSymbols[a].emoji === finalSymbols[b].emoji && 
+                    finalSymbols[b].emoji === finalSymbols[c].emoji) {
+                    
+                    const symbolValue = finalSymbols[a].value;
+                    const winAmount = currentBet * symbolValue;
+                    totalWin += winAmount;
+                    
+                    // Adiciona os slots vencedores ao array
+                    allWinningSlots.push(...line);
+                }
+            }
+            
+            if (totalWin > 0) {
+                credits += totalWin;
+                wins++;
+                highlightWinningSlots([...new Set(allWinningSlots)]);
+            } else {
+                losses++;
+            }
+            
+            updateStats();
+            updateCredits();
+            return totalWin;
+        }
+        
+        function updateStats() {
+            document.getElementById('wins').textContent = wins;
+            document.getElementById('losses').textContent = losses;
+            const totalGames = wins + losses;
+            const rate = totalGames > 0 ? (wins / totalGames * 100).toFixed(1) : 0;
+            document.getElementById('winRate').textContent = `${rate}%`;
+        }
+
+        function simulate() {
+            if (spinning) return;
+            
+            let simWins = 0;
+            let simLosses = 0;
+            let totalSpent = 0;
+            let totalGanho = 0;
+            let originalCredits = credits;
+            let originalBet = currentBet;
+            
+            // Configuração para simulação
+            currentBet = 10;
+            updateBet();
+            
+            document.getElementById('simulateButton').disabled = true;
+            document.getElementById('resultBox').innerHTML = "Simulando...";
+            
+            // Usamos setTimeout para permitir que a UI atualize
+            setTimeout(() => {
+                for (let i = 0; i < 1000; i++) {
+                    const finalSymbols = Array(9).fill().map(() => {
+                        const randomIndex = Math.floor(Math.random() * symbols.length);
+                        return {
+                            emoji: symbols[randomIndex].emoji,
+                            value: symbols[randomIndex].value
+                        };
+                    });
+                    
+                    totalSpent += currentBet;
+                    
+                    const winAmount = checkWin(finalSymbols);
+                    if (winAmount > 0) {
+                        simWins++;
+                        totalGanho += winAmount;
+                    } else {
+                        simLosses++;
+                    }
+                }
+                
+                // Restaura valores originais
+                currentBet = originalBet;
+                updateBet();
+                
+                const resultText = `
+                    <strong>Resultado da Simulação (1000 rodadas):</strong><br><br>
+                    <table style="width:100%; text-align:left;">
+                        <tr><td>Vitórias:</td><td>${simWins}</td></tr>
+                        <tr><td>Derrotas:</td><td>${simLosses}</td></tr>
+                        <tr><td>Taxa de vitória:</td><td>${(simWins / 1000 * 100).toFixed(2)}%</td></tr>
+                        <tr><td>Créditos gastos:</td><td>${totalSpent}</td></tr>
+                        <tr><td>Créditos ganhos:</td><td>${totalGanho}</td></tr>
+                        <tr><td><strong>Balanço final:</strong></td><td><strong>${totalGanho - totalSpent}</strong></td></tr>
+                        <tr><td>Retorno esperado:</td><td>${((totalGanho - totalSpent) / totalSpent * 100).toFixed(2)}%</td></tr>
+                    </table>
+                `;
+                document.getElementById('resultBox').innerHTML = resultText;
+                document.getElementById('simulateButton').disabled = false;
+            }, 100);
+        }
+
+        window.onload = function() {
+            initSlotMachine();
+            updateBet();
+            
+            // Efeito de inicialização
+            setTimeout(() => {
+                document.querySelector('h1').style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    document.querySelector('h1').style.transform = 'scale(1)';
+                }, 500);
+            }, 500);
+        };
+    </script>
+</body>
+</html>
